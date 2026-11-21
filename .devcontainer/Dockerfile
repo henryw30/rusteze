@@ -25,4 +25,5 @@ RUN useradd -m -u 1000 -s /bin/bash vscode
 USER vscode
 WORKDIR /workspace
 
-RUN rustup default stable
+RUN rustup default stable && \
+    rustup component add clippy rustfmt rust-src rust-analyzer
