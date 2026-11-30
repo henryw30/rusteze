@@ -23,5 +23,6 @@ fn main() -> io::Result<()> {
     let aspect_ratio = 16.0 / 9.0;
     let image_width = 400;
     let mut cam = Camera::new(aspect_ratio, image_width);
+    cam.samples_per_pixel = 100;
     cam.render(&world)
 }
