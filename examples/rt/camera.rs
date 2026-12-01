@@ -93,7 +93,7 @@ fn ray_color(r: &Ray, depth: i32, world: &impl Hittable) -> Color {
     if depth <= 0 {
         return Color::new(0.0, 0.0, 0.0);
     }
-    if let Some(rec) = world.hit(r, &Interval::new(0.0, f64::INFINITY)) {
+    if let Some(rec) = world.hit(r, &Interval::new(0.001, f64::INFINITY)) {
         let direction = Vec3::random_on_hemisphere(rec.normal);
         return 0.5 * ray_color(&Ray::new(rec.p, direction), depth - 1, world);
     }
