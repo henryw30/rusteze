@@ -24,5 +24,6 @@ fn main() -> io::Result<()> {
     let image_width = 400;
     let mut cam = Camera::new(aspect_ratio, image_width);
     cam.samples_per_pixel = 100;
+    cam.max_depth = 50;
     cam.render(&world)
 }
