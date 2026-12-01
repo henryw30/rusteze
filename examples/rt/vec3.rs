@@ -1,3 +1,4 @@
+use rand::Rng;
 use std::fmt;
 use std::ops::{Add, AddAssign, Div, DivAssign, Index, IndexMut, Mul, MulAssign, Neg, Sub};
 
@@ -17,6 +18,35 @@ impl fmt::Display for Vec3 {
 impl Vec3 {
     pub const fn new(e0: f64, e1: f64, e2: f64) -> Self {
         Self { e: [e0, e1, e2] }
+    }
+
+    pub fn random() -> Self {
+        Self { e: rand::random() }
+    }
+
+    pub fn random_range(min: f64, max: f64) -> Self {
+        Self {
+            e: std::array::from_fn(|_| rand::random_range(min..max)),
+        }
+    }
+
+    pub fn random_unit_vector() -> Self {
+        loop {
+            let p = Self::random_range(-1.0, 1.0);
+            let lensq = p.length_squared();
+            if 1e-160 < lensq && lensq <= 1.0 {
+                break p / lensq.sqrt();
+            }
+        }
+    }
+
+    pub fn random_on_hemisphere(normal: Vec3) -> Self {
+        let on_unit_sphere = Self::random_unit_vector();
+        if dot(on_unit_sphere, normal) > 0.0 {
+            on_unit_sphere
+        } else {
+            -on_unit_sphere
+        }
     }
 
     pub const fn x(&self) -> f64 {
