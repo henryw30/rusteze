@@ -24,6 +24,11 @@ impl Vec3 {
         Self { e: rand::random() }
     }
 
+    pub fn near_zero(&self) -> bool {
+        const S: f64 = 1e-8;
+        self.e.iter().all(|c| c.abs() < S)
+    }
+
     pub fn random_range(min: f64, max: f64) -> Self {
         Self {
             e: std::array::from_fn(|_| rand::random_range(min..max)),
@@ -201,6 +206,10 @@ pub fn cross(u: Vec3, v: Vec3) -> Vec3 {
 
 pub fn unit_vector(u: Vec3) -> Vec3 {
     u / u.length()
+}
+
+pub fn reflect(v: Vec3, n: Vec3) -> Vec3 {
+    v - 2.0 * dot(v, n) * n
 }
 
 #[cfg(test)]

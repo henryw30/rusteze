@@ -1,7 +1,8 @@
 use crate::color::{Color, write_color};
 use crate::hittable::Hittable;
 use crate::interval::Interval;
-use crate::ray::Ray;
+use crate::material::Scatter;
+use crate::ray::{self, Ray};
 use crate::vec3::{Point3, Vec3, unit_vector};
 use std::io::{self, BufWriter, Write};
 
@@ -93,9 +94,15 @@ fn ray_color(r: &Ray, depth: i32, world: &impl Hittable) -> Color {
     if depth <= 0 {
         return Color::new(0.0, 0.0, 0.0);
     }
+
     if let Some(rec) = world.hit(r, &Interval::new(0.001, f64::INFINITY)) {
-        let direction = rec.normal + Vec3::random_unit_vector();
-        return 0.5 * ray_color(&Ray::new(rec.p, direction), depth - 1, world);
+        return match rec.mat.scatter(r, &rec) {
+            Some(Scatter {
+                attenuation,
+                scatter,
+            }) => attenuation * ray_color(&scatter, depth - 1, world),
+            None => Color::new(0.0, 0.0, 0.0),
+        };
     }
 
     let unit_direction = unit_vector(r.direction());
