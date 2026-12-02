@@ -1,7 +1,7 @@
 use crate::color::Color;
 use crate::hittable::HitRecord;
 use crate::ray::Ray;
-use crate::vec3::{Vec3, reflect};
+use crate::vec3::{Vec3, dot, reflect, unit_vector};
 
 pub struct Scatter {
     pub attenuation: Color,
@@ -41,21 +41,32 @@ impl Material for Lambertian {
 
 pub struct Metal {
     albedo: Color,
+    fuzz: f64,
 }
 
 impl Metal {
-    pub fn new(albedo: Color) -> Self {
-        Self { albedo }
+    pub fn new(albedo: Color, fuzz: f64) -> Self {
+        Self {
+            albedo,
+            fuzz: fuzz.clamp(0.0, 1.0),
+        }
     }
 }
 
 impl Material for Metal {
     fn scatter(&self, r_in: &Ray, rec: &HitRecord) -> Option<Scatter> {
-        let reflected = reflect(r_in.direction(), rec.normal);
+        let mut reflected = reflect(r_in.direction(), rec.normal);
+        reflected = unit_vector(reflected) + (self.fuzz * Vec3::random_unit_vector());
+        let scatter = Ray::new(rec.p, reflected);
 
-        Some(Scatter {
-            attenuation: self.albedo,
-            scatter: Ray::new(rec.p, reflected),
-        })
+        // Absorb rays that the fuzz pushed below the surface.
+        if dot(scatter.direction(), rec.normal) > 0.0 {
+            Some(Scatter {
+                attenuation: self.albedo,
+                scatter,
+            })
+        } else {
+            None
+        }
     }
 }
