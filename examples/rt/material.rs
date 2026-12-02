@@ -55,8 +55,8 @@ impl Metal {
 
 impl Material for Metal {
     fn scatter(&self, r_in: &Ray, rec: &HitRecord) -> Option<Scatter> {
-        let mut reflected = reflect(r_in.direction(), rec.normal);
-        reflected = unit_vector(reflected) + (self.fuzz * Vec3::random_unit_vector());
+        let reflected = reflect(r_in.direction(), rec.normal);
+        let reflected = unit_vector(reflected) + (self.fuzz * Vec3::random_unit_vector());
         let scatter = Ray::new(rec.p, reflected);
 
         // Absorb rays that the fuzz pushed below the surface.
