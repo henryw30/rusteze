@@ -11,6 +11,7 @@ pub struct Camera {
     pub image_width: i32,
     pub samples_per_pixel: i32,
     pub max_depth: i32,
+    pub vfov: f64,
     image_height: i32,
     center: Point3,
     pixel00_loc: Point3,
@@ -26,6 +27,7 @@ impl Camera {
             image_width,
             samples_per_pixel: 10,
             max_depth: 10,
+            vfov: 90.0,
             image_height: 0,
             center: Point3::new(0.0, 0.0, 0.0),
             pixel00_loc: Point3::new(0.0, 0.0, 0.0),
@@ -64,7 +66,9 @@ impl Camera {
         self.pixel_samples_scale = 1.0 / f64::from(self.samples_per_pixel);
 
         let focal_length = 1.0;
-        let viewport_height = 2.0;
+        let theta = self.vfov.to_radians();
+        let h = (theta / 2.0).tan();
+        let viewport_height = 2.0 * h * focal_length;
         let viewport_width =
             viewport_height * f64::from(self.image_width) / f64::from(self.image_height);
         self.center = Point3::default();
