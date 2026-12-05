@@ -4,7 +4,6 @@ use crate::interval::Interval;
 use crate::material::Scatter;
 use crate::ray::Ray;
 use crate::vec3::{Point3, Vec3, cross, random_in_unit_disk, unit_vector};
-use std::char::decode_utf16;
 use std::io::{self, BufWriter, Write};
 
 pub struct Camera {
