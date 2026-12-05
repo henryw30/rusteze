@@ -3,7 +3,8 @@ use crate::hittable::Hittable;
 use crate::interval::Interval;
 use crate::material::Scatter;
 use crate::ray::Ray;
-use crate::vec3::{Point3, Vec3, cross, unit_vector};
+use crate::vec3::{Point3, Vec3, cross, random_in_unit_disk, unit_vector};
+use std::char::decode_utf16;
 use std::io::{self, BufWriter, Write};
 
 pub struct Camera {
@@ -15,6 +16,8 @@ pub struct Camera {
     pub lookfrom: Point3,
     pub lookat: Point3,
     pub vup: Vec3,
+    pub defocus_angle: f64,
+    pub focus_dist: f64,
     image_height: i32,
     center: Point3,
     pixel00_loc: Point3,
@@ -24,6 +27,8 @@ pub struct Camera {
     u: Vec3,
     v: Vec3,
     w: Vec3,
+    defocus_dist_u: Vec3,
+    defocus_dist_v: Vec3,
 }
 
 impl Camera {
@@ -37,6 +42,8 @@ impl Camera {
             lookfrom: Point3::new(0.0, 0.0, 0.0),
             lookat: Point3::new(0.0, 0.0, -1.0),
             vup: Vec3::new(0.0, 1.0, 0.0),
+            defocus_angle: 0.0,
+            focus_dist: 10.0,
             image_height: 0,
             center: Point3::new(0.0, 0.0, 0.0),
             pixel00_loc: Point3::new(0.0, 0.0, 0.0),
@@ -46,6 +53,8 @@ impl Camera {
             u: Vec3::new(0.0, 0.0, 0.0),
             v: Vec3::new(0.0, 0.0, 0.0),
             w: Vec3::new(0.0, 0.0, 0.0),
+            defocus_dist_u: Vec3::new(0.0, 0.0, 0.0),
+            defocus_dist_v: Vec3::new(0.0, 0.0, 0.0),
         }
     }
 
@@ -79,10 +88,9 @@ impl Camera {
 
         self.center = self.lookfrom;
 
-        let focal_length = (self.lookfrom - self.lookat).length();
         let theta = self.vfov.to_radians();
         let h = (theta / 2.0).tan();
-        let viewport_height = 2.0 * h * focal_length;
+        let viewport_height = 2.0 * h * self.focus_dist;
         let viewport_width =
             viewport_height * f64::from(self.image_width) / f64::from(self.image_height);
 
@@ -97,8 +105,12 @@ impl Camera {
         self.pixel_delta_v = viewport_v / f64::from(self.image_height);
 
         let viewport_upper_left =
-            self.center - (focal_length * self.w) - viewport_u / 2.0 - viewport_v / 2.0;
+            self.center - (self.focus_dist * self.w) - viewport_u / 2.0 - viewport_v / 2.0;
         self.pixel00_loc = viewport_upper_left + 0.5 * (self.pixel_delta_u + self.pixel_delta_v);
+
+        let defocus_radius = self.focus_dist * (self.defocus_angle / 2.0).to_radians().tan();
+        self.defocus_dist_u = self.u * defocus_radius;
+        self.defocus_dist_v = self.v * defocus_radius;
     }
 
     fn get_ray(&self, i: i32, j: i32) -> Ray {
@@ -107,7 +119,17 @@ impl Camera {
             + (f64::from(i) + offset.x()) * self.pixel_delta_u
             + (f64::from(j) + offset.y()) * self.pixel_delta_v;
 
-        Ray::new(self.center, pixel_sample - self.center)
+        let ray_origin = if self.defocus_angle <= 0.0 {
+            self.center
+        } else {
+            self.defocus_dist_sample()
+        };
+        Ray::new(ray_origin, pixel_sample - ray_origin)
+    }
+
+    fn defocus_dist_sample(&self) -> Point3 {
+        let p = random_in_unit_disk();
+        self.center + (p[0] * self.defocus_dist_u) + (p[1] * self.defocus_dist_v)
     }
 }
 
