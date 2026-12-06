@@ -3,15 +3,20 @@
         "dockerfile": "Dockerfile",
         "context": ".."
     },
-    "remoteUser": "vscode",
-    "runArgs": [
-        "--device=/dev/dri"
-    ],
+    "runArgs": ["--device=/dev/dri"],
     "containerEnv": {
-        "XDG_RUNTIME_DIR": "${localEnv:XDG_RUNTIME_DIR}",
+        "XDG_RUNTIME_DIR": "/tmp",
         "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}"
     },
     "mounts": [
-        "source=${localEnv:XDG_RUNTIME_DIR},target=${localEnv:XDG_RUNTIME_DIR},type=bind"
+        "source=${localEnv:XDG_RUNTIME_DIR}/${localEnv:WAYLAND_DISPLAY},target=/tmp/${localEnv:WAYLAND_DISPLAY},type=bind"
     ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "rust-lang.rust-analyzer",
+                "tamasfe.even-better-toml"
+            ]
+        }
+    }
 }

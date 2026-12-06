@@ -1,29 +1,16 @@
-FROM archlinux:latest
+FROM mcr.microsoft.com/devcontainers/rust:latest
 
-RUN pacman -Syu --noconfirm && \
-    pacman -S --noconfirm --needed \
-    base-devel \
-    git \
-    curl \
-    pkgconf \
-    rustup \
-    mesa \
-    vulkan-intel \
-    vulkan-icd-loader \
-    vulkan-tools \
-    wayland \
-    libxkbcommon \
-    libx11 \
-    libxrandr \
-    libxi \
-    libxcursor \
-    libxinerama \
-    && pacman -Scc --noconfirm
+# Allow newer Mesa from sid, but only when explicitly requested
+RUN echo "deb http://deb.debian.org/debian sid main" > /etc/apt/sources.list.d/sid.list \
+    && printf 'Package: *\nPin: release a=unstable\nPin-Priority: 100\n' > /etc/apt/preferences.d/sid
 
-RUN useradd -m -u 1000 -s /bin/bash vscode
-
-USER vscode
-WORKDIR /workspace
-
-RUN rustup default stable && \
-    rustup component add clippy rustfmt rust-src rust-analyzer
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
+    && apt-get -y install --no-install-recommends -t unstable \
+        mesa-vulkan-drivers \
+        libvulkan1 \
+    && apt-get -y install --no-install-recommends \
+        vulkan-tools \
+        libwayland-client0 \
+        libxkbcommon0 \
+        xkb-data \
+    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
