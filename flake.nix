@@ -27,7 +27,20 @@
           wayland
           libxkbcommon
           libGL
+          mesa
         ];
+
+        LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+          pkgs.wayland
+          pkgs.libxkbcommon
+          pkgs.vulkan-loader
+          pkgs.libGL
+        ];
+
+        # Needed on non-NixOS so wgpu finds Nix's Mesa Vulkan/EGL drivers
+        VK_DRIVER_FILES = "${pkgs.mesa}/share/vulkan/icd.d/freedreno_icd.aarch64.json";
+        __EGL_VENDOR_LIBRARY_DIRS = "${pkgs.mesa}/share/glvnd/egl_vendor.d";
+        LIBGL_DRIVERS_PATH = "${pkgs.mesa}/lib/dri";
 
         shellHook = ''
           echo "Rust development environment"
